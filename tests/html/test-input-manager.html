@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test InputManager - Flappy Kiro</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a1a;
+            color: #00ff00;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            background-color: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #console {
+            background-color: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+        .interactive-test {
+            background-color: #333;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #555;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .status.success {
+            background-color: #2d5a2d;
+            color: #90ee90;
+        }
+        .status.error {
+            background-color: #5a2d2d;
+            color: #ff9090;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test InputManager - Flappy Kiro</h1>
+        
+        <div class="test-section">
+            <h2>Tests Unitarios</h2>
+            <p>Ejecuta los tests unitarios del InputManager para verificar la funcionalidad básica.</p>
+            <button onclick="runUnitTests()">Ejecutar Tests Unitarios</button>
+            <div id="unitTestStatus" class="status" style="display: none;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>Tests Interactivos</h2>
+            <p>Prueba manualmente los diferentes tipos de entrada:</p>
+            
+            <div class="interactive-test">
+                <h3>🎹 Test de Teclado</h3>
+                <p>Presiona la <strong>barra espaciadora</strong> para probar la entrada de teclado.</p>
+                <button onclick="startKeyboardTest()">Iniciar Test de Teclado</button>
+                <div id="keyboardStatus"></div>
+            </div>
+            
+            <div class="interactive-test">
+                <h3>🖱️ Test de Mouse</h3>
+                <p>Haz <strong>clic</strong> en el área de prueba para probar la entrada de mouse.</p>
+                <button onclick="startMouseTest()">Iniciar Test de Mouse</button>
+                <div id="mouseTestArea" style="width: 100%; height: 100px; background-color: #444; border: 2px dashed #666; display: none; margin: 10px 0; text-align: center; line-height: 100px; color: #ccc;">
+                    Haz clic aquí para probar
+                </div>
+                <div id="mouseStatus"></div>
+            </div>
+            
+            <div class="interactive-test">
+                <h3>📱 Test de Touch (Móvil)</h3>
+                <p>Toca el área de prueba para probar la entrada táctil.</p>
+                <button onclick="startTouchTest()">Iniciar Test de Touch</button>
+                <div id="touchTestArea" style="width: 100%; height: 100px; background-color: #444; border: 2px dashed #666; display: none; margin: 10px 0; text-align: center; line-height: 100px; color: #ccc;">
+                    Toca aquí para probar
+                </div>
+                <div id="touchStatus"></div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📊 Consola de Resultados</h2>
+            <button onclick="clearConsole()">Limpiar Consola</button>
+            <div id="console"></div>
+        </div>
+    </div>
+
+    <!-- Load dependencies -->
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/game-events.js"></script>
+    <script src="scripts/systems/input-manager.js"></script>
+    <script src="scripts/tests/input-manager-test.js"></script>
+
+    <script>
+        // Console override to capture output
+        const consoleDiv = document.getElementById('console');
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            consoleDiv.textContent += args.join(' ') + '\n';
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            consoleDiv.textContent += '❌ ERROR: ' + args.join(' ') + '\n';
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        };
+        
+        function clearConsole() {
+            consoleDiv.textContent = '';
+        }
+        
+        function runUnitTests() {
+            const statusDiv = document.getElementById('unitTestStatus');
+            statusDiv.style.display = 'block';
+            statusDiv.textContent = 'Ejecutando tests...';
+            statusDiv.className = 'status';
+            
+            try {
+                const results = runInputManagerTests();
+                
+                if (results.success) {
+                    statusDiv.textContent = `✅ Todos los tests pasaron (${results.passed}/${results.total})`;
+                    statusDiv.className = 'status success';
+                } else {
+                    statusDiv.textContent = `⚠️ ${results.total - results.passed} tests fallaron (${results.passed}/${results.total})`;
+                    statusDiv.className = 'status error';
+                }
+            } catch (error) {
+                statusDiv.textContent = `❌ Error ejecutando tests: ${error.message}`;
+                statusDiv.className = 'status error';
+            }
+        }
+        
+        // Interactive test variables
+        let inputManager = null;
+        let mockEngine = null;
+        
+        function initializeInputManager() {
+            if (!inputManager) {
+                // Create mock engine
+                mockEngine = {
+                    getCurrentState: () => GameState.MENU,
+                    getCanvas: () => document.createElement('canvas'),
+                    pause: () => console.log('Game paused'),
+                    resume: () => console.log('Game resumed')
+                };
+                
+                inputManager = new InputManager();
+                inputManager.init(mockEngine);
+                
+                // Listen for jump events
+                GameEvents.on('player-jump', () => {
+                    console.log('🚀 ¡Evento de salto detectado!');
+                });
+            }
+        }
+        
+        function startKeyboardTest() {
+            initializeInputManager();
+            const statusDiv = document.getElementById('keyboardStatus');
+            statusDiv.innerHTML = '<p style="color: yellow;">Presiona la barra espaciadora...</p>';
+            
+            let keyboardListener = (e) => {
+                if (e.code === 'Space') {
+                    statusDiv.innerHTML = '<p style="color: lightgreen;">✅ ¡Entrada de teclado detectada correctamente!</p>';
+                    document.removeEventListener('keydown', keyboardListener);
+                }
+            };
+            
+            document.addEventListener('keydown', keyboardListener);
+            
+            // Auto-cleanup after 10 seconds
+            setTimeout(() => {
+                document.removeEventListener('keydown', keyboardListener);
+                if (statusDiv.innerHTML.includes('yellow')) {
+                    statusDiv.innerHTML = '<p style="color: orange;">⏰ Test de teclado expirado. Inténtalo de nuevo.</p>';
+                }
+            }, 10000);
+        }
+        
+        function startMouseTest() {
+            initializeInputManager();
+            const testArea = document.getElementById('mouseTestArea');
+            const statusDiv = document.getElementById('mouseStatus');
+            
+            testArea.style.display = 'block';
+            statusDiv.innerHTML = '<p style="color: yellow;">Haz clic en el área de prueba...</p>';
+            
+            let mouseListener = (e) => {
+                statusDiv.innerHTML = '<p style="color: lightgreen;">✅ ¡Entrada de mouse detectada correctamente!</p>';
+                testArea.style.display = 'none';
+                testArea.removeEventListener('click', mouseListener);
+            };
+            
+            testArea.addEventListener('click', mouseListener);
+            
+            // Auto-cleanup after 10 seconds
+            setTimeout(() => {
+                testArea.removeEventListener('click', mouseListener);
+                if (statusDiv.innerHTML.includes('yellow')) {
+                    statusDiv.innerHTML = '<p style="color: orange;">⏰ Test de mouse expirado. Inténtalo de nuevo.</p>';
+                    testArea.style.display = 'none';
+                }
+            }, 10000);
+        }
+        
+        function startTouchTest() {
+            initializeInputManager();
+            const testArea = document.getElementById('touchTestArea');
+            const statusDiv = document.getElementById('touchStatus');
+            
+            testArea.style.display = 'block';
+            statusDiv.innerHTML = '<p style="color: yellow;">Toca el área de prueba...</p>';
+            
+            let touchListener = (e) => {
+                e.preventDefault();
+                statusDiv.innerHTML = '<p style="color: lightgreen;">✅ ¡Entrada táctil detectada correctamente!</p>';
+                testArea.style.display = 'none';
+                testArea.removeEventListener('touchstart', touchListener);
+            };
+            
+            testArea.addEventListener('touchstart', touchListener, { passive: false });
+            
+            // Auto-cleanup after 10 seconds
+            setTimeout(() => {
+                testArea.removeEventListener('touchstart', touchListener);
+                if (statusDiv.innerHTML.includes('yellow')) {
+                    statusDiv.innerHTML = '<p style="color: orange;">⏰ Test de touch expirado. Inténtalo de nuevo.</p>';
+                    testArea.style.display = 'none';
+                }
+            }, 10000);
+        }
+        
+        // Initialize console
+        console.log('🎮 Test InputManager - Flappy Kiro');
+        console.log('Listo para ejecutar tests...\n');
+    </script>
+</body>
+</html>

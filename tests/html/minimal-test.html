@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Minimal GameLoop Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        canvas { border: 1px solid black; }
+        #info { margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Minimal GameLoop Test</h1>
+    <canvas id="test-canvas" width="400" height="300"></canvas>
+    <div id="info">
+        <div>FPS: <span id="fps">0</span></div>
+        <div>Estado: <span id="status">Inicializando...</span></div>
+    </div>
+    
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/game-loop.js"></script>
+    <script src="scripts/systems/error-handler.js"></script>
+    <script src="scripts/systems/performance-monitor.js"></script>
+    
+    <script>
+        // Mock game engine for testing
+        class MockGameEngine {
+            constructor() {
+                this.canvas = document.getElementById('test-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.inputManager = { update: () => {} };
+                this.stateManager = { 
+                    update: () => {}, 
+                    render: (renderer, alpha) => {
+                        // Simple test rendering
+                        this.ctx.fillStyle = '#000';
+                        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                        
+                        this.ctx.fillStyle = '#0f0';
+                        this.ctx.fillRect(10, 10, 50, 50);
+                        
+                        this.ctx.fillStyle = '#fff';
+                        this.ctx.font = '16px Arial';
+                        this.ctx.fillText('GameLoop funcionando!', 70, 30);
+                        this.ctx.fillText(`Alpha: ${alpha.toFixed(2)}`, 70, 50);
+                    }
+                };
+                this.renderer = { 
+                    clear: () => {
+                        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    },
+                    ctx: this.ctx,
+                    canvas: this.canvas
+                };
+                this.performanceMonitor = {
+                    applyLowPerformanceSettings: () => console.log('Low performance mode'),
+                    applyHighPerformanceSettings: () => console.log('High performance mode'),
+                    showNotification: (msg) => console.log('Notification:', msg)
+                };
+                this.errorHandler = {
+                    handleError: (error) => console.error('Error:', error)
+                };
+            }
+            
+            getCurrentState() { return 'PLAYING'; }
+        }
+        
+        // Test the GameLoop
+        const mockEngine = new MockGameEngine();
+        const gameLoop = new GameLoop(mockEngine);
+        
+        const fpsElement = document.getElementById('fps');
+        const statusElement = document.getElementById('status');
+        
+        // Update UI
+        function updateUI() {
+            fpsElement.textContent = gameLoop.getCurrentFPS();
+            statusElement.textContent = gameLoop.getLoopStats().isRunning ? 'Ejecutándose' : 'Detenido';
+        }
+        
+        setInterval(updateUI, 100);
+        
+        // Start the game loop
+        console.log('Iniciando GameLoop de prueba...');
+        gameLoop.start();
+        statusElement.textContent = 'GameLoop iniciado!';
+        
+        // Test controls
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                if (gameLoop.getLoopStats().isRunning) {
+                    gameLoop.stop();
+                } else {
+                    gameLoop.start();
+                }
+            }
+        });
+        
+        console.log('Prueba iniciada. Presiona ESPACIO para pausar/reanudar.');
+    </script>
+</body>
+</html>

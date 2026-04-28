@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Tests - Player Class</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a0f2e;
+            color: white;
+            font-family: 'Courier New', monospace;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .run-button {
+            background: #6a4c93;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .run-button:hover {
+            background: #8b5fbf;
+        }
+        .console-output {
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .info { color: #2196F3; }
+        .warning { color: #ff9800; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧪 Unit Tests - Player Class</h1>
+        <p>Tests unitarios para verificar la funcionalidad de la clase Player</p>
+    </div>
+    
+    <div class="test-container">
+        <button class="run-button" onclick="runTests()">▶️ Ejecutar Tests</button>
+        <button class="run-button" onclick="clearConsole()">🗑️ Limpiar Consola</button>
+        
+        <div id="console-output" class="console-output">
+            Presiona "Ejecutar Tests" para comenzar...
+        </div>
+    </div>
+
+    <!-- Core scripts -->
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/game-events.js"></script>
+    
+    <!-- Systems -->
+    <script src="scripts/systems/physics-system.js"></script>
+    
+    <!-- Game objects -->
+    <script src="scripts/objects/player.js"></script>
+    
+    <!-- Tests -->
+    <script src="scripts/tests/player-test.js"></script>
+
+    <script>
+        // Console output capture
+        const consoleOutput = document.getElementById('console-output');
+        const originalConsole = {
+            log: console.log,
+            error: console.error,
+            warn: console.warn,
+            info: console.info
+        };
+
+        function addToOutput(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : 
+                            type === 'warn' ? 'warning' : 
+                            type === 'info' ? 'info' : '';
+            
+            consoleOutput.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        // Override console methods
+        console.log = function(...args) {
+            originalConsole.log.apply(console, args);
+            addToOutput(args.join(' '), 'log');
+        };
+
+        console.error = function(...args) {
+            originalConsole.error.apply(console, args);
+            addToOutput(args.join(' '), 'error');
+        };
+
+        console.warn = function(...args) {
+            originalConsole.warn.apply(console, args);
+            addToOutput(args.join(' '), 'warn');
+        };
+
+        console.info = function(...args) {
+            originalConsole.info.apply(console, args);
+            addToOutput(args.join(' '), 'info');
+        };
+
+        function runTests() {
+            clearConsole();
+            console.log('🚀 Iniciando tests del Player...\n');
+            
+            try {
+                const results = runPlayerTests();
+                
+                console.log('\n' + '='.repeat(50));
+                if (results.success) {
+                    console.log('🎉 TODOS LOS TESTS PASARON EXITOSAMENTE! 🎉');
+                } else {
+                    console.log('⚠️  ALGUNOS TESTS FALLARON');
+                    console.log(`📊 Éxito: ${results.passed}/${results.total} (${Math.round(results.passed/results.total*100)}%)`);
+                }
+                console.log('='.repeat(50));
+                
+            } catch (error) {
+                console.error('💥 Error ejecutando tests:', error.message);
+                console.error('Stack trace:', error.stack);
+            }
+        }
+
+        function clearConsole() {
+            consoleOutput.innerHTML = '';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('✅ Sistema de tests cargado correctamente');
+            console.log('📝 Listo para ejecutar tests del Player');
+        });
+    </script>
+</body>
+</html>

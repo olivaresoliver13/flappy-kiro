@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StateManager Test - Flappy Kiro</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a0f2e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        
+        #game-canvas {
+            border: 2px solid #6a4c93;
+            background: #2d1b3d;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 20px;
+        }
+        
+        button {
+            background: #6a4c93;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #9b59b6;
+        }
+        
+        .info {
+            text-align: center;
+            margin: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>StateManager Enhanced Transitions Test</h1>
+    
+    <canvas id="game-canvas" width="800" height="600"></canvas>
+    
+    <div class="controls">
+        <button onclick="testTransition('menu')">Menu</button>
+        <button onclick="testTransition('playing')">Playing</button>
+        <button onclick="testTransition('paused')">Paused</button>
+        <button onclick="testTransition('game_over')">Game Over</button>
+        <button onclick="testDeathTransition()">Death Animation</button>
+        <button onclick="toggleDebug()">Toggle Debug</button>
+    </div>
+    
+    <div class="info">
+        <div>Estado Actual: <span id="current-state">loading</span></div>
+        <div>En Transición: <span id="transition-status">No</span></div>
+        <div>Progreso: <span id="transition-progress">0%</span></div>
+        <div>Tipo: <span id="transition-type">-</span></div>
+    </div>
+    
+    <div class="info">
+        <p><strong>Controles:</strong></p>
+        <p>• Cualquier tecla/click en Menu → Inicia juego con transición de 300ms</p>
+        <p>• ESC en Playing → Pausa el juego</p>
+        <p>• ESC o click en Paused → Reanuda el juego</p>
+        <p>• Cualquier input en Game Over → Vuelve al menú</p>
+        <p>• Death Animation → Muestra animación de muerte con efectos</p>
+    </div>
+
+    <!-- Load all required scripts -->
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/systems/error-handler.js"></script>
+    <script src="scripts/systems/asset-manager.js"></script>
+    <script src="scripts/systems/audio-system.js"></script>
+    <script src="scripts/systems/renderer.js"></script>
+    <script src="scripts/systems/input-manager.js"></script>
+    <script src="scripts/systems/state-manager.js"></script>
+
+    <script>
+        // Mock game engine for testing
+        class MockGameEngine {
+            constructor() {
+                this.canvas = document.getElementById('game-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                // Create mock systems
+                this.renderer = {
+                    ctx: this.ctx,
+                    canvas: this.canvas,
+                    clear: () => {
+                        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    }
+                };
+                
+                // Initialize StateManager
+                this.stateManager = new StateManager(this);
+                this.stateManager.init();
+                
+                // Start render loop
+                this.startRenderLoop();
+                
+                // Set up input handling
+                this.setupInput();
+            }
+            
+            startRenderLoop() {
+                const loop = () => {
+                    this.update();
+                    this.render();
+                    requestAnimationFrame(loop);
+                };
+                loop();
+            }
+            
+            update() {
+                const deltaTime = 16; // Simulate 60 FPS
+                this.stateManager.update(deltaTime);
+                
+                // Update UI
+                this.updateUI();
+            }
+            
+            render() {
+                this.renderer.clear();
+                this.stateManager.render(this.renderer, 1.0);
+                
+                // Render state info
+                this.renderStateInfo();
+            }
+            
+            renderStateInfo() {
+                const ctx = this.ctx;
+                ctx.fillStyle = 'white';
+                ctx.font = '20px Arial';
+                ctx.fillText(`Estado: ${this.stateManager.getCurrentState()}`, 20, 40);
+                
+                if (this.stateManager.isInTransition()) {
+                    const progress = Math.round(this.stateManager.getTransitionProgress() * 100);
+                    ctx.fillText(`Transición: ${this.stateManager.getTransitionType()} (${progress}%)`, 20, 70);
+                }
+            }
+            
+            updateUI() {
+                document.getElementById('current-state').textContent = this.stateManager.getCurrentState();
+                document.getElementById('transition-status').textContent = this.stateManager.isInTransition() ? 'Sí' : 'No';
+                document.getElementById('transition-progress').textContent = Math.round(this.stateManager.getTransitionProgress() * 100) + '%';
+                document.getElementById('transition-type').textContent = this.stateManager.getTransitionType();
+            }
+            
+            setupInput() {
+                // Keyboard input
+                document.addEventListener('keydown', (e) => {
+                    const inputEvent = new InputEvent(InputType.KEYBOARD, e.code);
+                    this.stateManager.handleInput(inputEvent);
+                });
+                
+                // Mouse input
+                this.canvas.addEventListener('click', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const pos = new Vector2(e.clientX - rect.left, e.clientY - rect.top);
+                    const inputEvent = new InputEvent(InputType.MOUSE, null, pos);
+                    this.stateManager.handleInput(inputEvent);
+                });
+                
+                // Touch input
+                this.canvas.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const rect = this.canvas.getBoundingClientRect();
+                    const touch = e.touches[0];
+                    const pos = new Vector2(touch.clientX - rect.left, touch.clientY - rect.top);
+                    const inputEvent = new InputEvent(InputType.TOUCH, null, pos);
+                    this.stateManager.handleInput(inputEvent);
+                });
+            }
+        }
+        
+        // Test functions
+        function testTransition(state) {
+            const stateMap = {
+                'menu': GameState.MENU,
+                'playing': GameState.PLAYING,
+                'paused': GameState.PAUSED,
+                'game_over': GameState.GAME_OVER
+            };
+            
+            if (stateMap[state]) {
+                game.stateManager.setState(stateMap[state], 'fade');
+            }
+        }
+        
+        function testDeathTransition() {
+            game.stateManager.triggerGameOver();
+        }
+        
+        function toggleDebug() {
+            window.DEBUG_MODE = !window.DEBUG_MODE;
+            console.log('Debug mode:', window.DEBUG_MODE);
+        }
+        
+        // Initialize game
+        let game;
+        document.addEventListener('DOMContentLoaded', () => {
+            game = new MockGameEngine();
+            
+            // Start in menu state
+            setTimeout(() => {
+                game.stateManager.setState(GameState.MENU);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

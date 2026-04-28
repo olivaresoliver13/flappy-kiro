@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test PhysicsSystem - Flappy Kiro</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #1a1a2e;
+            color: #eee;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #16213e;
+            background: linear-gradient(45deg, #0f3460, #16213e);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            background-color: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .test-button {
+            background: linear-gradient(45deg, #0f3460, #533483);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+        .test-button:hover {
+            transform: translateY(-2px);
+        }
+        .test-output {
+            background-color: #0f0f23;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .physics-demo {
+            background-color: #16213e;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        canvas {
+            border: 2px solid #533483;
+            border-radius: 5px;
+            background-color: #0f0f23;
+        }
+        .demo-controls {
+            margin-top: 15px;
+        }
+        .status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .status.success {
+            background-color: #2d5a27;
+            color: #90ee90;
+        }
+        .status.error {
+            background-color: #5a2727;
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test PhysicsSystem - Flappy Kiro</h1>
+        
+        <div class="test-section">
+            <h2>Tests Unitarios</h2>
+            <p>Ejecuta los tests unitarios del PhysicsSystem para verificar su funcionamiento:</p>
+            <button class="test-button" onclick="runUnitTests()">Ejecutar Tests Unitarios</button>
+            <div id="unit-test-output" class="test-output" style="display: none;"></div>
+            <div id="unit-test-status" class="status" style="display: none;"></div>
+        </div>
+
+        <div class="physics-demo">
+            <h2>Demo Visual de Física</h2>
+            <p>Demostración visual del sistema de física con gravedad y velocidad terminal:</p>
+            <canvas id="physics-canvas" width="400" height="300"></canvas>
+            <div class="demo-controls">
+                <button class="test-button" onclick="startPhysicsDemo()">Iniciar Demo</button>
+                <button class="test-button" onclick="resetPhysicsDemo()">Resetear</button>
+                <button class="test-button" onclick="addParticle()">Agregar Partícula</button>
+            </div>
+            <div id="physics-info" class="test-output"></div>
+        </div>
+    </div>
+
+    <!-- Scripts del juego -->
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/systems/physics-system.js"></script>
+    <script src="scripts/tests/physics-system-test.js"></script>
+
+    <script>
+        // Variables globales para la demo
+        let physicsSystem;
+        let demoCanvas;
+        let demoCtx;
+        let demoRunning = false;
+        let demoParticles = [];
+        let lastTime = 0;
+
+        // Inicializar cuando se carga la página
+        window.addEventListener('load', function() {
+            initPhysicsDemo();
+        });
+
+        /**
+         * Ejecuta los tests unitarios
+         */
+        function runUnitTests() {
+            const outputElement = document.getElementById('unit-test-output');
+            const statusElement = document.getElementById('unit-test-status');
+            
+            // Mostrar elementos
+            outputElement.style.display = 'block';
+            statusElement.style.display = 'block';
+            
+            // Capturar console.log para mostrar en la página
+            const originalLog = console.log;
+            let testOutput = '';
+            
+            console.log = function(...args) {
+                testOutput += args.join(' ') + '\n';
+                originalLog.apply(console, args);
+            };
+            
+            try {
+                // Ejecutar tests
+                const success = runPhysicsSystemTests();
+                
+                // Restaurar console.log
+                console.log = originalLog;
+                
+                // Mostrar resultados
+                outputElement.textContent = testOutput;
+                
+                if (success) {
+                    statusElement.className = 'status success';
+                    statusElement.textContent = '✅ Todos los tests pasaron exitosamente';
+                } else {
+                    statusElement.className = 'status error';
+                    statusElement.textContent = '❌ Algunos tests fallaron - revisar detalles arriba';
+                }
+                
+            } catch (error) {
+                console.log = originalLog;
+                statusElement.className = 'status error';
+                statusElement.textContent = '❌ Error ejecutando tests: ' + error.message;
+                outputElement.textContent = testOutput + '\nError: ' + error.message;
+            }
+        }
+
+        /**
+         * Inicializa la demo de física
+         */
+        function initPhysicsDemo() {
+            demoCanvas = document.getElementById('physics-canvas');
+            demoCtx = demoCanvas.getContext('2d');
+            physicsSystem = new PhysicsSystem();
+            
+            updatePhysicsInfo();
+        }
+
+        /**
+         * Inicia la demo de física
+         */
+        function startPhysicsDemo() {
+            if (!demoRunning) {
+                demoRunning = true;
+                lastTime = performance.now();
+                requestAnimationFrame(updatePhysicsDemo);
+            }
+        }
+
+        /**
+         * Resetea la demo de física
+         */
+        function resetPhysicsDemo() {
+            demoRunning = false;
+            demoParticles = [];
+            physicsSystem.clear();
+            clearCanvas();
+            updatePhysicsInfo();
+        }
+
+        /**
+         * Agrega una nueva partícula
+         */
+        function addParticle() {
+            const x = Math.random() * (demoCanvas.width - 20) + 10;
+            const y = 10;
+            const particle = PhysicsSystem.createPhysicsComponent(x, y);
+            
+            // Agregar velocidad horizontal aleatoria
+            particle.velocity.x = (Math.random() - 0.5) * 4;
+            
+            physicsSystem.addEntity(particle);
+            demoParticles.push({
+                physics: particle,
+                color: `hsl(${Math.random() * 360}, 70%, 60%)`,
+                size: Math.random() * 8 + 4
+            });
+            
+            updatePhysicsInfo();
+        }
+
+        /**
+         * Actualiza la demo de física
+         */
+        function updatePhysicsDemo(currentTime) {
+            if (!demoRunning) return;
+            
+            const deltaTime = Math.min((currentTime - lastTime) / 16.67, 2.0); // Normalizar a 60fps
+            lastTime = currentTime;
+            
+            // Actualizar física
+            physicsSystem.update(deltaTime);
+            
+            // Remover partículas que salieron de la pantalla
+            demoParticles = demoParticles.filter(particle => {
+                if (particle.physics.position.y > demoCanvas.height + 50) {
+                    physicsSystem.removeEntity(particle.physics);
+                    return false;
+                }
+                return true;
+            });
+            
+            // Renderizar
+            clearCanvas();
+            renderParticles();
+            updatePhysicsInfo();
+            
+            requestAnimationFrame(updatePhysicsDemo);
+        }
+
+        /**
+         * Limpia el canvas
+         */
+        function clearCanvas() {
+            demoCtx.fillStyle = '#0f0f23';
+            demoCtx.fillRect(0, 0, demoCanvas.width, demoCanvas.height);
+            
+            // Dibujar líneas de referencia
+            demoCtx.strokeStyle = '#333';
+            demoCtx.lineWidth = 1;
+            demoCtx.setLineDash([5, 5]);
+            
+            for (let y = 50; y < demoCanvas.height; y += 50) {
+                demoCtx.beginPath();
+                demoCtx.moveTo(0, y);
+                demoCtx.lineTo(demoCanvas.width, y);
+                demoCtx.stroke();
+            }
+            
+            demoCtx.setLineDash([]);
+        }
+
+        /**
+         * Renderiza las partículas
+         */
+        function renderParticles() {
+            demoParticles.forEach(particle => {
+                const pos = particle.physics.position;
+                
+                demoCtx.fillStyle = particle.color;
+                demoCtx.beginPath();
+                demoCtx.arc(pos.x, pos.y, particle.size, 0, Math.PI * 2);
+                demoCtx.fill();
+                
+                // Dibujar vector de velocidad
+                demoCtx.strokeStyle = particle.color;
+                demoCtx.lineWidth = 2;
+                demoCtx.beginPath();
+                demoCtx.moveTo(pos.x, pos.y);
+                demoCtx.lineTo(pos.x + particle.physics.velocity.x * 3, pos.y + particle.physics.velocity.y * 3);
+                demoCtx.stroke();
+            });
+        }
+
+        /**
+         * Actualiza la información de física
+         */
+        function updatePhysicsInfo() {
+            const infoElement = document.getElementById('physics-info');
+            const params = physicsSystem.getPhysicsParams();
+            
+            let info = `Parámetros de Física:\n`;
+            info += `• Gravedad: ${params.gravity} píxeles/frame²\n`;
+            info += `• Velocidad máxima de caída: ${params.maxFallSpeed} píxeles/frame\n`;
+            info += `• Partículas activas: ${params.entityCount}\n\n`;
+            
+            if (demoParticles.length > 0) {
+                info += `Estado de Partículas:\n`;
+                demoParticles.forEach((particle, index) => {
+                    const pos = particle.physics.position;
+                    const vel = particle.physics.velocity;
+                    info += `• Partícula ${index + 1}: pos(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}) vel(${vel.x.toFixed(1)}, ${vel.y.toFixed(1)})\n`;
+                });
+            }
+            
+            infoElement.textContent = info;
+        }
+    </script>
+</body>
+</html>

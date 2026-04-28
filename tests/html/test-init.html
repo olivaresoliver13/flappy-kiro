@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Game Initialization</title>
+</head>
+<body>
+    <canvas id="game-canvas" width="800" height="600"></canvas>
+    <div id="log"></div>
+    
+    <!-- Load scripts in order -->
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/game-loop.js"></script>
+    <script src="scripts/systems/error-handler.js"></script>
+    <script src="scripts/systems/performance-monitor.js"></script>
+    <script src="scripts/systems/asset-manager.js"></script>
+    <script src="scripts/systems/audio-system.js"></script>
+    <script src="scripts/systems/renderer.js"></script>
+    <script src="scripts/systems/input-manager.js"></script>
+    <script src="scripts/systems/state-manager.js"></script>
+    <script src="scripts/core/game-engine.js"></script>
+    
+    <script>
+        const log = document.getElementById('log');
+        
+        function logMessage(message, type = 'info') {
+            const div = document.createElement('div');
+            div.style.color = type === 'error' ? 'red' : type === 'success' ? 'green' : 'black';
+            div.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            log.appendChild(div);
+            console.log(message);
+        }
+        
+        window.addEventListener('error', (event) => {
+            logMessage(`ERROR: ${event.message} at ${event.filename}:${event.lineno}`, 'error');
+        });
+        
+        async function testGameInitialization() {
+            try {
+                logMessage('Starting game initialization test...');
+                
+                // Test if all classes are available
+                logMessage('Checking class availability...');
+                
+                if (typeof GameEngine === 'undefined') {
+                    logMessage('ERROR: GameEngine class not found', 'error');
+                    return;
+                }
+                logMessage('✓ GameEngine class found', 'success');
+                
+                if (typeof GameLoop === 'undefined') {
+                    logMessage('ERROR: GameLoop class not found', 'error');
+                    return;
+                }
+                logMessage('✓ GameLoop class found', 'success');
+                
+                if (typeof GameConfig === 'undefined') {
+                    logMessage('ERROR: GameConfig not found', 'error');
+                    return;
+                }
+                logMessage('✓ GameConfig found', 'success');
+                
+                // Try to create game engine
+                logMessage('Creating GameEngine instance...');
+                const game = new GameEngine('game-canvas');
+                logMessage('✓ GameEngine instance created', 'success');
+                
+                // Try to initialize
+                logMessage('Initializing game...');
+                const success = await game.init();
+                
+                if (success) {
+                    logMessage('✓ Game initialized successfully!', 'success');
+                    
+                    // Try to start
+                    logMessage('Starting game...');
+                    game.start();
+                    logMessage('✓ Game started!', 'success');
+                    
+                    // Check state
+                    const state = game.getCurrentState();
+                    logMessage(`Current game state: ${state}`, 'info');
+                    
+                } else {
+                    logMessage('Game initialization failed', 'error');
+                }
+                
+            } catch (error) {
+                logMessage(`Exception during initialization: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+        
+        // Run test when page loads
+        document.addEventListener('DOMContentLoaded', testGameInitialization);
+    </script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+/* Flappy Kiro - Main Styles */
+
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #2c1810 0%, #1a0f2e 50%, #0f0a1a 100%);
+    color: #ffffff;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent mobile scroll bounce and zoom */
+body {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Game container */
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(ellipse at center, #3d2a5c 0%, #1a0f2e 70%, #0f0a1a 100%);
+}
+
+/* Canvas styling */
+#game-canvas {
+    border: 2px solid #6a4c93;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(106, 76, 147, 0.5);
+    background: #000;
+    max-width: 100vw;
+    max-height: 100vh;
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+}
+
+/* UI Overlay */
+#ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* ── Screen base styles ─────────────────────────────────────────────────── */
+.screen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    padding: 2rem 2.5rem;
+    background: rgba(15, 10, 26, 0.92);
+    border: 2px solid #6a4c93;
+    border-radius: 16px;
+    box-shadow:
+        0 0 30px rgba(106, 76, 147, 0.7),
+        0 0 60px rgba(106, 76, 147, 0.2),
+        inset 0 1px 0 rgba(177, 156, 217, 0.1);
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    min-width: 280px;
+    max-width: 420px;
+    width: 90vw;
+}
+
+.screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.92);
+}
+
+/* ── Ghost icon ─────────────────────────────────────────────────────────── */
+.ghost-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    filter: drop-shadow(0 0 8px rgba(177, 156, 217, 0.8));
+}
+
+.menu-ghost {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* ── Loading screen ─────────────────────────────────────────────────────── */
+#loading-screen h1 {
+    font-size: 2.8rem;
+    margin-bottom: 0.75rem;
+    color: #b19cd9;
+    text-shadow: 0 0 10px rgba(177, 156, 217, 0.5);
+}
+
+.loading-text {
+    font-size: 1.1rem;
+    color: #8a7ca8;
+    margin-bottom: 1rem;
+}
+
+.loading-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(106, 76, 147, 0.3);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.loading-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #6a4c93, #b19cd9);
+    border-radius: 3px;
+    animation: loadingProgress 2s ease-in-out forwards;
+}
+
+@keyframes loadingProgress {
+    0%   { width: 0%; }
+    60%  { width: 70%; }
+    100% { width: 100%; }
+}
+
+/* ── Menu screen ────────────────────────────────────────────────────────── */
+.game-title {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    color: #b19cd9;
+    text-shadow:
+        0 0 15px rgba(177, 156, 217, 0.8),
+        0 0 30px rgba(177, 156, 217, 0.3);
+    letter-spacing: 2px;
+}
+
+/* High score display in menu */
+.high-score-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    background: rgba(255, 215, 0, 0.08);
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    border-radius: 8px;
+    padding: 0.4rem 1rem;
+}
+
+.high-score-label {
+    font-size: 1rem;
+    opacity: 0.85;
+}
+
+/* Instructions */
+.instructions {
+    margin-bottom: 1.25rem;
+    color: #c9b3e0;
+}
+
+.instructions p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+/* Show/hide device-specific instructions via JS class on body */
+.instructions-mobile {
+    display: none;
+}
+
+body.is-mobile .instructions-desktop {
+    display: none;
+}
+
+body.is-mobile .instructions-mobile {
+    display: block;
+}
+
+kbd {
+    display: inline-block;
+    padding: 0.15em 0.45em;
+    font-size: 0.9em;
+    font-family: inherit;
+    background: rgba(177, 156, 217, 0.15);
+    border: 1px solid rgba(177, 156, 217, 0.4);
+    border-radius: 4px;
+    color: #d4c5f0;
+}
+
+.start-hint {
+    font-size: 0.95rem;
+    color: #8a7ca8;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* ── Game HUD ───────────────────────────────────────────────────────────── */
+#game-hud {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+}
+
+#current-score {
+    font-size: 3.5rem;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow:
+        2px 2px 0 rgba(0, 0, 0, 0.8),
+        0 0 20px rgba(177, 156, 217, 0.6);
+    line-height: 1;
+    min-width: 2ch;
+}
+
+.hud-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.hud-high-score {
+    font-size: 1rem;
+    color: #ffd700;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.5);
+    background: rgba(0, 0, 0, 0.45);
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    opacity: 0.85;
+}
+
+#fps-counter {
+    font-size: 0.85rem;
+    color: #8a7ca8;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+/* ── Game Over screen ───────────────────────────────────────────────────── */
+.game-over-title {
+    font-size: 2.2rem;
+    margin-bottom: 1.25rem;
+    color: #ff6b6b;
+    text-shadow: 0 0 12px rgba(255, 107, 107, 0.6);
+}
+
+.score-section {
+    margin-bottom: 1.25rem;
+}
+
+.final-score {
+    font-size: 4rem;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow:
+        0 0 15px rgba(255, 215, 0, 0.7),
+        0 0 30px rgba(255, 215, 0, 0.3);
+    line-height: 1.1;
+}
+
+.new-record {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #fff;
+    background: linear-gradient(45deg, #ff6b35, #ffd700);
+    border-radius: 20px;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+    animation: recordPulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes recordPulse {
+    from { transform: scale(1);    box-shadow: 0 0 12px rgba(255, 215, 0, 0.5); }
+    to   { transform: scale(1.05); box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+}
+
+.game-over-high-score {
+    margin-top: 0.4rem;
+    font-size: 1rem;
+    color: #c9b3e0;
+    opacity: 0.85;
+}
+
+.session-stats {
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    color: #c9b3e0;
+    line-height: 1.8;
+    background: rgba(106, 76, 147, 0.12);
+    border: 1px solid rgba(106, 76, 147, 0.25);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+}
+
+.session-stats .stat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.stat-label {
+    opacity: 0.75;
+}
+
+.stat-value {
+    font-weight: bold;
+    color: #d4c5f0;
+}
+
+/* Restart button */
+.restart-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 1.3rem;
+    padding: 0.85rem 2rem;
+    min-height: 52px;        /* touch-friendly */
+    min-width: 180px;
+    background: linear-gradient(135deg, #6a4c93, #8a5cbf);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 15px rgba(106, 76, 147, 0.4);
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    width: 100%;
+}
+
+.restart-btn:hover,
+.restart-btn:focus-visible {
+    background: linear-gradient(135deg, #8a5cbf, #b19cd9);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(106, 76, 147, 0.6);
+    outline: none;
+}
+
+.restart-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 8px rgba(106, 76, 147, 0.4);
+}
+
+.restart-hint {
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: #6a5a80;
+}
+
+/* ── Animations ─────────────────────────────────────────────────────────── */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.45; }
+}
+
+/* ── Mobile optimizations ───────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .screen {
+        padding: 1.5rem 1.25rem;
+        max-width: calc(100vw - 2rem);
+    }
+
+    .game-title {
+        font-size: 2.8rem;
+    }
+
+    #current-score {
+        font-size: 2.8rem;
+    }
+
+    .final-score {
+        font-size: 3.2rem;
+    }
+
+    .instructions p {
+        font-size: 1rem;
+    }
+
+    .restart-btn {
+        font-size: 1.2rem;
+        padding: 0.85rem 1.5rem;
+    }
+}
+
+@media (max-height: 600px) {
+    .screen {
+        padding: 1rem 1.25rem;
+    }
+
+    .game-title {
+        font-size: 2.2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .ghost-icon {
+        font-size: 2rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .high-score-display {
+        font-size: 1.1rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .game-over-title {
+        font-size: 1.8rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .final-score {
+        font-size: 2.8rem;
+    }
+
+    .session-stats {
+        margin-bottom: 1rem;
+    }
+}
+
+/* ── Debug styles ───────────────────────────────────────────────────────── */
+.debug {
+    display: none;
+}
+
+.debug-mode .debug {
+    display: block;
+}
+
+/* ── Utility classes ────────────────────────────────────────────────────── */
+.hidden {
+    display: none !important;
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+.fade-out {
+    animation: fadeOut 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}

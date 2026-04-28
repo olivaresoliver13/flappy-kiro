@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameLoop Test</title>
+    <style>
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+        canvas { border: 1px solid #ccc; display: block; margin: 20px 0; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 10px 0; }
+        .controls button { margin: 5px; padding: 10px; }
+    </style>
+</head>
+<body>
+    <h1>GameLoop Test</h1>
+    <canvas id="test-canvas" width="400" height="300"></canvas>
+    
+    <div class="controls">
+        <button onclick="startLoop()">Start</button>
+        <button onclick="pauseLoop()">Pause</button>
+        <button onclick="resumeLoop()">Resume</button>
+        <button onclick="stopLoop()">Stop</button>
+        <button onclick="toggleDebug()">Toggle Debug</button>
+    </div>
+    
+    <div class="debug">
+        <div id="fps-display">FPS: 0</div>
+        <div id="stats-display">Stats: Not running</div>
+    </div>
+
+    <!-- Load required scripts -->
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/game-loop.js"></script>
+
+    <script>
+        // Mock game engine for testing
+        class MockGameEngine {
+            constructor() {
+                this.canvas = document.getElementById('test-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.inputManager = { update: () => {} };
+                this.stateManager = { 
+                    update: () => {}, 
+                    render: (renderer, alpha) => {
+                        // Simple test rendering
+                        this.ctx.fillStyle = 'lightblue';
+                        this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                        
+                        this.ctx.fillStyle = 'black';
+                        this.ctx.font = '16px Arial';
+                        this.ctx.fillText(`Alpha: ${alpha.toFixed(3)}`, 10, 30);
+                        this.ctx.fillText(`Time: ${Date.now() % 10000}`, 10, 50);
+                    }
+                };
+                this.renderer = { 
+                    clear: () => this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height),
+                    ctx: this.ctx,
+                    canvas: this.canvas
+                };
+                this.performanceMonitor = {
+                    applyLowPerformanceSettings: () => console.log('Low performance mode'),
+                    applyHighPerformanceSettings: () => console.log('High performance mode'),
+                    showNotification: (msg) => console.log('Notification:', msg)
+                };
+                this.errorHandler = {
+                    handleError: (error) => console.error('Game Error:', error)
+                };
+            }
+            
+            getCurrentState() { return 'PLAYING'; }
+        }
+
+        // Global variables
+        let gameEngine = new MockGameEngine();
+        let gameLoop = new GameLoop(gameEngine);
+        window.DEBUG_MODE = true;
+
+        // Control functions
+        function startLoop() {
+            gameLoop.start();
+            updateDisplay();
+        }
+
+        function pauseLoop() {
+            gameLoop.pause();
+            updateDisplay();
+        }
+
+        function resumeLoop() {
+            gameLoop.resume();
+            updateDisplay();
+        }
+
+        function stopLoop() {
+            gameLoop.stop();
+            updateDisplay();
+        }
+
+        function toggleDebug() {
+            window.DEBUG_MODE = !window.DEBUG_MODE;
+            console.log('Debug mode:', window.DEBUG_MODE);
+        }
+
+        function updateDisplay() {
+            const stats = gameLoop.getLoopStats();
+            document.getElementById('fps-display').textContent = `FPS: ${stats.currentFPS} (Avg: ${stats.averageFPS.toFixed(1)})`;
+            document.getElementById('stats-display').textContent = 
+                `Running: ${stats.isRunning}, Target: ${stats.targetFPS}, Degraded: ${stats.degradationDetected}`;
+        }
+
+        // Update display every second
+        setInterval(updateDisplay, 1000);
+
+        console.log('GameLoop test loaded. Use the buttons to control the loop.');
+        console.log('GameLoop instance:', gameLoop);
+    </script>
+</body>
+</html>

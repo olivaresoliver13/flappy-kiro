@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Physics Property Tests - Flappy Kiro</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>Physics Property-Based Tests</h1>
+    <p>Validates: Requirements 2.4, 2.5, 2.7</p>
+    <div id="results"></div>
+
+    <!-- Load required scripts -->
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/systems/physics-system.js"></script>
+    <script src="scripts/tests/physics-property-test.js"></script>
+
+    <script>
+        const results = document.getElementById('results');
+
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = type;
+            div.textContent = message;
+            results.appendChild(div);
+            console.log(message);
+        }
+
+        const originalLog = console.log;
+        console.log = function(...args) {
+            log(args.join(' '), 'info');
+            originalLog.apply(console, args);
+        };
+
+        const originalError = console.error;
+        console.error = function(...args) {
+            log(args.join(' '), 'error');
+            originalError.apply(console, args);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            log('Iniciando pruebas de propiedades de física...', 'info');
+            try {
+                const success = runPhysicsPropertyTests();
+                if (success) {
+                    log('¡Todas las pruebas de propiedades de física pasaron exitosamente!', 'success');
+                } else {
+                    log('Algunas pruebas de propiedades de física fallaron.', 'error');
+                }
+            } catch (error) {
+                log(`Error ejecutando pruebas: ${error.message}`, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

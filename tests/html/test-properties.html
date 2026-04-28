@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>GameLoop Property Tests</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+    </style>
+</head>
+<body>
+    <h1>GameLoop Property-Based Tests</h1>
+    <div id="results"></div>
+    
+    <!-- Load required scripts -->
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/game-loop.js"></script>
+    <script src="scripts/systems/error-handler.js"></script>
+    <script src="scripts/systems/performance-monitor.js"></script>
+    <script src="scripts/tests/gameloop-property-test.js"></script>
+    
+    <script>
+        const results = document.getElementById('results');
+        
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = type;
+            div.textContent = message;
+            results.appendChild(div);
+            console.log(message);
+        }
+        
+        // Override console methods to capture output
+        const originalLog = console.log;
+        console.log = function(...args) {
+            log(args.join(' '), 'info');
+            originalLog.apply(console, args);
+        };
+        
+        const originalError = console.error;
+        console.error = function(...args) {
+            log(args.join(' '), 'error');
+            originalError.apply(console, args);
+        };
+        
+        // Run tests when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            log('Iniciando pruebas de propiedades del GameLoop...', 'info');
+            
+            try {
+                const success = runGameLoopPropertyTests();
+                if (success) {
+                    log('¡Todas las pruebas de propiedades pasaron exitosamente!', 'success');
+                } else {
+                    log('Algunas pruebas de propiedades fallaron.', 'error');
+                }
+            } catch (error) {
+                log(`Error ejecutando pruebas: ${error.message}`, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a0f2e">
+    <title>Flappy Kiro</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <!-- Compatibility layer must load first, before any other script -->
+    <script src="scripts/systems/compatibility-layer.js"></script>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas">
+            <!-- Fallback for browsers that do not support Canvas -->
+            <div id="canvas-fallback" style="
+                display:flex; flex-direction:column; align-items:center;
+                justify-content:center; height:100%; padding:2rem;
+                background:#1a0f2e; color:#fff; font-family:Arial,sans-serif;
+                text-align:center;">
+                <p style="font-size:1.5rem;">👻 Flappy Kiro</p>
+                <p>Tu navegador no soporta HTML5 Canvas.</p>
+                <p>Por favor actualiza a Chrome 90+, Firefox 88+, Safari 14+ o Edge 90+.</p>
+            </div>
+        </canvas>
+        <div id="ui-overlay">
+            <div id="loading-screen" class="screen">
+                <div class="ghost-icon" aria-hidden="true">👻</div>
+                <h1>Flappy Kiro</h1>
+                <p class="loading-text">Cargando...</p>
+                <div class="loading-bar" role="progressbar" aria-label="Cargando juego">
+                    <div class="loading-bar-fill"></div>
+                </div>
+            </div>
+
+            <div id="menu-screen" class="screen hidden" role="main" aria-label="Menú principal">
+                <div class="ghost-icon menu-ghost" aria-hidden="true">👻</div>
+                <h1 class="game-title">Flappy Kiro</h1>
+                <div id="high-score" class="high-score-display" aria-label="Puntuación máxima">
+                    <span class="high-score-label">🏆 Récord</span>
+                    <span id="high-score-value">0</span>
+                </div>
+                <div class="instructions" aria-label="Instrucciones">
+                    <p class="instructions-desktop" aria-label="Instrucciones para teclado">
+                        <kbd>Espacio</kbd> o <kbd>Clic</kbd> para saltar
+                    </p>
+                    <p class="instructions-mobile" aria-label="Instrucciones táctiles">
+                        Toca la pantalla para saltar
+                    </p>
+                </div>
+                <p class="start-hint" aria-live="polite">Presiona cualquier tecla para comenzar</p>
+            </div>
+
+            <div id="game-hud" class="hidden" role="status" aria-label="Información del juego">
+                <div id="current-score" aria-label="Puntuación actual">0</div>
+                <div class="hud-right">
+                    <div id="hud-high-score" class="hud-high-score" aria-label="Récord"></div>
+                    <div id="fps-counter" class="debug" aria-hidden="true"></div>
+                </div>
+            </div>
+
+            <div id="game-over-screen" class="screen hidden" role="dialog" aria-label="Fin del juego" aria-modal="true">
+                <h2 class="game-over-title">👻 Fin del Juego</h2>
+                <div class="score-section">
+                    <div id="final-score" class="final-score" aria-label="Puntuación final">0</div>
+                    <div id="new-record-badge" class="new-record hidden" aria-live="assertive">¡NUEVO RÉCORD!</div>
+                    <div id="high-score-display" class="game-over-high-score" aria-label="Puntuación máxima"></div>
+                </div>
+                <div id="session-stats" class="session-stats" aria-label="Estadísticas de sesión"></div>
+                <button id="restart-btn" class="restart-btn" aria-label="Jugar de nuevo" autofocus>
+                    <span aria-hidden="true">🔄</span> Jugar de Nuevo
+                </button>
+                <p class="restart-hint" aria-hidden="true">o presiona cualquier tecla</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core game scripts -->
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/game-events.js"></script>
+    <script src="scripts/core/game-loop.js"></script>
+    
+    <!-- System scripts -->
+    <script src="scripts/systems/viewport-manager.js"></script>
+    <script src="scripts/systems/error-handler.js"></script>
+    <script src="scripts/systems/performance-monitor.js"></script>
+    <script src="scripts/systems/asset-manager.js"></script>
+    <script src="scripts/systems/audio-system.js"></script>
+    <script src="scripts/systems/renderer.js"></script>
+    <script src="scripts/systems/input-manager.js"></script>
+    <script src="scripts/systems/physics-system.js"></script>
+    <script src="scripts/systems/collision-system.js"></script>
+    <script src="scripts/systems/score-manager.js"></script>
+    <script src="scripts/systems/particle-system.js"></script>
+    <script src="scripts/systems/background-system.js"></script>
+    <script src="scripts/systems/storage-manager.js"></script>
+    <script src="scripts/systems/state-manager.js"></script>
+    
+    <!-- Game objects -->
+    <script src="scripts/objects/player.js"></script>
+    <script src="scripts/objects/pipe.js"></script>
+    
+    <!-- Game engine -->
+    <script src="scripts/core/game-engine.js"></script>
+    
+    <!-- Main entry point -->
+    <script src="scripts/main.js"></script>
+</body>
+</html>

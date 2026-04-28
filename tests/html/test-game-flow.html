@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Flow Integration Tests - Flappy Kiro</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a0f2e;
+            color: #e0d0f0;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #9b59b6;
+            text-align: center;
+        }
+
+        #run-btn {
+            display: block;
+            margin: 20px auto;
+            background: #6a4c93;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        #run-btn:hover { background: #9b59b6; }
+
+        #output {
+            background: #0d0820;
+            border: 1px solid #6a4c93;
+            border-radius: 6px;
+            padding: 16px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 14px;
+            min-height: 200px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .pass  { color: #2ecc71; }
+        .fail  { color: #e74c3c; }
+        .info  { color: #9b59b6; }
+        .summary { color: #f39c12; font-weight: bold; }
+
+        #status {
+            text-align: center;
+            font-size: 18px;
+            margin: 10px 0;
+            min-height: 28px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 Game Flow Integration Tests</h1>
+    <p style="text-align:center; color:#b39ddb;">
+        Pruebas de integración para el flujo completo del juego — Requisitos 7.1, 7.2, 7.3, 7.4
+    </p>
+
+    <button id="run-btn" onclick="runTests()">▶ Ejecutar Pruebas</button>
+
+    <div id="status"></div>
+    <pre id="output">Haz clic en "Ejecutar Pruebas" para comenzar...</pre>
+
+    <!-- Core dependencies -->
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/game-events.js"></script>
+
+    <!-- Systems needed by StateManager -->
+    <script src="scripts/systems/state-manager.js"></script>
+
+    <!-- Integration test suite -->
+    <script src="scripts/tests/game-flow-integration-test.js"></script>
+
+    <script>
+        // Intercept console output and display it in the page
+        const outputEl = document.getElementById('output');
+        const statusEl = document.getElementById('status');
+
+        function appendLine(text, cssClass) {
+            const span = document.createElement('span');
+            if (cssClass) span.className = cssClass;
+            span.textContent = text + '\n';
+            outputEl.appendChild(span);
+            outputEl.scrollTop = outputEl.scrollHeight;
+        }
+
+        const _origLog   = console.log.bind(console);
+        const _origError = console.error.bind(console);
+        const _origWarn  = console.warn.bind(console);
+
+        function patchConsole() {
+            console.log = (...args) => {
+                const text = args.join(' ');
+                _origLog(...args);
+                const cls = text.startsWith('✅') ? 'pass'
+                          : text.startsWith('📊') ? 'summary'
+                          : text.startsWith('🎮') ? 'info'
+                          : null;
+                appendLine(text, cls);
+            };
+            console.error = (...args) => {
+                const text = args.join(' ');
+                _origError(...args);
+                appendLine(text, 'fail');
+            };
+            console.warn = (...args) => {
+                _origWarn(...args);
+                appendLine(args.join(' '));
+            };
+        }
+
+        function restoreConsole() {
+            console.log   = _origLog;
+            console.error = _origError;
+            console.warn  = _origWarn;
+        }
+
+        function runTests() {
+            outputEl.innerHTML = '';
+            statusEl.textContent = '⏳ Ejecutando...';
+            statusEl.style.color = '#f39c12';
+
+            patchConsole();
+
+            try {
+                const result = runGameFlowIntegrationTests();
+                const allPassed = result.failed === 0;
+                statusEl.textContent = allPassed
+                    ? `✅ Todas las pruebas pasaron (${result.passed}/${result.passed + result.failed})`
+                    : `❌ ${result.failed} prueba(s) fallaron (${result.passed} pasadas)`;
+                statusEl.style.color = allPassed ? '#2ecc71' : '#e74c3c';
+            } catch (err) {
+                statusEl.textContent = `❌ Error: ${err.message}`;
+                statusEl.style.color = '#e74c3c';
+                appendLine('Error inesperado: ' + err.message, 'fail');
+            } finally {
+                restoreConsole();
+            }
+        }
+    </script>
+</body>
+</html>

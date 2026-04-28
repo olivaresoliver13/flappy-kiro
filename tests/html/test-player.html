@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Player - Flappy Kiro</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a0f2e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            border: 2px solid #6a4c93;
+            background: #2d1b4e;
+        }
+        .controls {
+            margin-top: 10px;
+        }
+        button {
+            background: #6a4c93;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #8b5fbf;
+        }
+        .info {
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test del Player - Flappy Kiro</h1>
+    <canvas id="test-canvas" width="800" height="600"></canvas>
+    
+    <div class="controls">
+        <button onclick="testJump()">Saltar (Espacio)</button>
+        <button onclick="resetPlayer()">Reiniciar</button>
+        <button onclick="toggleDebug()">Toggle Debug</button>
+        <button onclick="killPlayer()">Matar Player</button>
+    </div>
+    
+    <div class="info">
+        <div>Controles: Espacio, Click, o Touch para saltar</div>
+        <div id="player-info">Información del jugador aparecerá aquí</div>
+        <div id="physics-info">Información de física aparecerá aquí</div>
+    </div>
+
+    <!-- Core scripts -->
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/game-events.js"></script>
+    
+    <!-- Systems -->
+    <script src="scripts/systems/error-handler.js"></script>
+    <script src="scripts/systems/asset-manager.js"></script>
+    <script src="scripts/systems/renderer.js"></script>
+    <script src="scripts/systems/physics-system.js"></script>
+    
+    <!-- Game objects -->
+    <script src="scripts/objects/player.js"></script>
+
+    <script>
+        // Test setup
+        let canvas, renderer, player, physicsSystem, assetManager;
+        let lastTime = 0;
+        let isRunning = false;
+
+        async function init() {
+            console.log('Inicializando test del Player...');
+            
+            // Setup canvas and renderer
+            canvas = document.getElementById('test-canvas');
+            renderer = new Renderer(canvas);
+            
+            // Setup physics system
+            physicsSystem = new PhysicsSystem();
+            
+            // Setup asset manager
+            assetManager = new AssetManager();
+            await assetManager.init();
+            
+            // Create player
+            player = new Player(100, 300);
+            player.init(assetManager);
+            
+            // Add player to physics system
+            physicsSystem.addEntity(player.physics);
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Setup GameEvents listeners
+            GameEvents.on('player-jump', () => {
+                console.log('Player jumped!');
+            });
+            
+            GameEvents.on('player-death', (data) => {
+                console.log('Player died:', data);
+            });
+            
+            console.log('Test inicializado correctamente');
+            
+            // Start game loop
+            isRunning = true;
+            requestAnimationFrame(gameLoop);
+        }
+
+        function setupEventListeners() {
+            // Keyboard
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    player.jump();
+                }
+            });
+            
+            // Mouse
+            canvas.addEventListener('click', () => {
+                player.jump();
+            });
+            
+            // Touch
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                player.jump();
+            });
+        }
+
+        function gameLoop(currentTime) {
+            if (!isRunning) return;
+            
+            const deltaTime = Math.min(currentTime - lastTime, 100) / 16.67; // Normalize to 60fps
+            lastTime = currentTime;
+            
+            // Update physics
+            physicsSystem.update(deltaTime);
+            
+            // Update player
+            player.update(deltaTime);
+            
+            // Render
+            renderer.clear('#2d1b4e');
+            player.render(renderer);
+            
+            // Update info
+            updateInfo();
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateInfo() {
+            const playerInfo = player.getDebugInfo();
+            const physicsInfo = physicsSystem.getPhysicsParams();
+            
+            document.getElementById('player-info').innerHTML = `
+                Posición: (${playerInfo.position.x.toFixed(1)}, ${playerInfo.position.y.toFixed(1)})<br>
+                Velocidad: (${playerInfo.velocity.x.toFixed(1)}, ${playerInfo.velocity.y.toFixed(1)})<br>
+                Vivo: ${playerInfo.isAlive}<br>
+                Puede saltar: ${playerInfo.canJump}
+            `;
+            
+            document.getElementById('physics-info').innerHTML = `
+                Gravedad: ${physicsInfo.gravity}<br>
+                Velocidad máxima caída: ${physicsInfo.maxFallSpeed}<br>
+                Entidades: ${physicsInfo.entityCount}
+            `;
+        }
+
+        // Test functions
+        function testJump() {
+            player.jump();
+        }
+
+        function resetPlayer() {
+            player.reset(100, 300);
+        }
+
+        function toggleDebug() {
+            GameConfig.DEBUG_DRAW_HITBOXES = !GameConfig.DEBUG_DRAW_HITBOXES;
+            console.log('Debug hitboxes:', GameConfig.DEBUG_DRAW_HITBOXES);
+        }
+
+        function killPlayer() {
+            player.die('test');
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

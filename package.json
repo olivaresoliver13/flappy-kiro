@@ -1,0 +1,15 @@
+{
+  "name": "flappy-kiro",
+  "version": "1.0.0",
+  "description": "Juego de navegador HTML5 con personaje fantasma, mecánica Flappy Bird y dificultad progresiva",
+  "scripts": {
+    "test": "node tests/runners/run-tests.js",
+    "test:all": "node tests/runners/run-all-tests.js",
+    "test:properties": "node tests/runners/run-property-tests.js",
+    "test:physics": "node tests/runners/run-physics-property-tests.js",
+    "test:pipes": "node tests/runners/run-pipe-property-tests.js",
+    "serve": "python3 -m http.server 8080"
+  },
+  "keywords": ["game", "html5", "canvas", "javascript", "flappy-bird"],
+  "license": "SEE LICENSE IN LICENCE.md"
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Player Tests - Flappy Kiro</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a0f2e;
+            color: white;
+            font-family: 'Courier New', monospace;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .test-button {
+            background: #6a4c93;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .test-button:hover {
+            background: #8b5fbf;
+        }
+        .test-button.success {
+            background: #4CAF50;
+        }
+        .test-button.error {
+            background: #f44336;
+        }
+        .console-output {
+            background: #000;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+        .success { color: #4CAF50; }
+        .error { color: #f44336; }
+        .info { color: #2196F3; }
+        .warning { color: #ff9800; }
+        .summary {
+            background: #2d1b4e;
+            border: 2px solid #6a4c93;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-item {
+            background: #1a0f2e;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧪 Complete Player Tests</h1>
+        <p>Suite completa de tests para la clase Player de Flappy Kiro</p>
+    </div>
+    
+    <div class="test-container">
+        <div class="button-group">
+            <button class="test-button" onclick="runUnitTests()">🔬 Tests Unitarios</button>
+            <button class="test-button" onclick="runIntegrationTests()">🔧 Tests de Integración</button>
+            <button class="test-button" onclick="runAllTests()">🚀 Ejecutar Todos</button>
+            <button class="test-button" onclick="clearConsole()">🗑️ Limpiar</button>
+            <button class="test-button" onclick="runVisualTest()">👁️ Test Visual</button>
+        </div>
+        
+        <div id="console-output" class="console-output">
+            Selecciona un tipo de test para comenzar...
+        </div>
+        
+        <div class="summary" id="test-summary" style="display: none;">
+            <h3>📊 Resumen de Tests</h3>
+            <div class="stats">
+                <div class="stat-item">
+                    <div>Tests Unitarios</div>
+                    <div id="unit-stats">-</div>
+                </div>
+                <div class="stat-item">
+                    <div>Tests de Integración</div>
+                    <div id="integration-stats">-</div>
+                </div>
+                <div class="stat-item">
+                    <div>Total</div>
+                    <div id="total-stats">-</div>
+                </div>
+                <div class="stat-item">
+                    <div>Estado General</div>
+                    <div id="overall-status">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core scripts -->
+    <script src="scripts/core/interfaces.js"></script>
+    <script src="scripts/core/vector2.js"></script>
+    <script src="scripts/core/game-events.js"></script>
+    
+    <!-- Systems -->
+    <script src="scripts/systems/physics-system.js"></script>
+    
+    <!-- Game objects -->
+    <script src="scripts/objects/player.js"></script>
+    
+    <!-- Tests -->
+    <script src="scripts/tests/player-test.js"></script>
+    <script src="scripts/tests/player-integration-test.js"></script>
+
+    <script>
+        // Test results storage
+        let testResults = {
+            unit: null,
+            integration: null
+        };
+
+        // Console output capture
+        const consoleOutput = document.getElementById('console-output');
+        const originalConsole = {
+            log: console.log,
+            error: console.error,
+            warn: console.warn,
+            info: console.info
+        };
+
+        function addToOutput(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : 
+                            type === 'warn' ? 'warning' : 
+                            type === 'info' ? 'info' : '';
+            
+            consoleOutput.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        // Override console methods
+        console.log = function(...args) {
+            originalConsole.log.apply(console, args);
+            addToOutput(args.join(' '), 'log');
+        };
+
+        console.error = function(...args) {
+            originalConsole.error.apply(console, args);
+            addToOutput(args.join(' '), 'error');
+        };
+
+        console.warn = function(...args) {
+            originalConsole.warn.apply(console, args);
+            addToOutput(args.join(' '), 'warn');
+        };
+
+        console.info = function(...args) {
+            originalConsole.info.apply(console, args);
+            addToOutput(args.join(' '), 'info');
+        };
+
+        function runUnitTests() {
+            console.log('🔬 Ejecutando Tests Unitarios...\n');
+            
+            try {
+                testResults.unit = runPlayerTests();
+                updateButtonStatus('unit', testResults.unit.success);
+                updateSummary();
+            } catch (error) {
+                console.error('💥 Error en tests unitarios:', error.message);
+                testResults.unit = { passed: 0, total: 0, success: false };
+                updateButtonStatus('unit', false);
+            }
+        }
+
+        function runIntegrationTests() {
+            console.log('🔧 Ejecutando Tests de Integración...\n');
+            
+            try {
+                testResults.integration = runPlayerIntegrationTests();
+                updateButtonStatus('integration', testResults.integration.success);
+                updateSummary();
+            } catch (error) {
+                console.error('💥 Error en tests de integración:', error.message);
+                testResults.integration = { passed: 0, total: 0, success: false };
+                updateButtonStatus('integration', false);
+            }
+        }
+
+        function runAllTests() {
+            clearConsole();
+            console.log('🚀 Ejecutando Suite Completa de Tests...\n');
+            console.log('=' .repeat(60));
+            
+            runUnitTests();
+            console.log('\n' + '=' .repeat(60));
+            runIntegrationTests();
+            
+            console.log('\n' + '=' .repeat(60));
+            console.log('🏁 SUITE COMPLETA FINALIZADA');
+            console.log('=' .repeat(60));
+        }
+
+        function runVisualTest() {
+            console.log('👁️ Abriendo test visual del Player...');
+            window.open('test-player.html', '_blank');
+        }
+
+        function clearConsole() {
+            consoleOutput.innerHTML = '';
+        }
+
+        function updateButtonStatus(testType, success) {
+            const buttons = document.querySelectorAll('.test-button');
+            buttons.forEach(button => {
+                if ((testType === 'unit' && button.textContent.includes('Unitarios')) ||
+                    (testType === 'integration' && button.textContent.includes('Integración'))) {
+                    button.className = `test-button ${success ? 'success' : 'error'}`;
+                }
+            });
+        }
+
+        function updateSummary() {
+            const summary = document.getElementById('test-summary');
+            summary.style.display = 'block';
+            
+            // Update unit stats
+            if (testResults.unit) {
+                document.getElementById('unit-stats').innerHTML = 
+                    `${testResults.unit.passed}/${testResults.unit.total} ` +
+                    `<span class="${testResults.unit.success ? 'success' : 'error'}">` +
+                    `(${Math.round(testResults.unit.passed/testResults.unit.total*100)}%)</span>`;
+            }
+            
+            // Update integration stats
+            if (testResults.integration) {
+                document.getElementById('integration-stats').innerHTML = 
+                    `${testResults.integration.passed}/${testResults.integration.total} ` +
+                    `<span class="${testResults.integration.success ? 'success' : 'error'}">` +
+                    `(${Math.round(testResults.integration.passed/testResults.integration.total*100)}%)</span>`;
+            }
+            
+            // Update total stats
+            if (testResults.unit && testResults.integration) {
+                const totalPassed = testResults.unit.passed + testResults.integration.passed;
+                const totalTests = testResults.unit.total + testResults.integration.total;
+                const overallSuccess = testResults.unit.success && testResults.integration.success;
+                
+                document.getElementById('total-stats').innerHTML = 
+                    `${totalPassed}/${totalTests} ` +
+                    `<span class="${overallSuccess ? 'success' : 'error'}">` +
+                    `(${Math.round(totalPassed/totalTests*100)}%)</span>`;
+                
+                document.getElementById('overall-status').innerHTML = 
+                    `<span class="${overallSuccess ? 'success' : 'error'}">` +
+                    `${overallSuccess ? '✅ ÉXITO' : '❌ FALLOS'}</span>`;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('✅ Sistema de tests completo cargado');
+            console.log('📝 Listo para ejecutar tests del Player');
+            console.log('💡 Tip: Usa "Ejecutar Todos" para una validación completa');
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case '1':
+                        e.preventDefault();
+                        runUnitTests();
+                        break;
+                    case '2':
+                        e.preventDefault();
+                        runIntegrationTests();
+                        break;
+                    case 'a':
+                        e.preventDefault();
+                        runAllTests();
+                        break;
+                    case 'l':
+                        e.preventDefault();
+                        clearConsole();
+                        break;
+                }
+            }
+        });
+
+        console.log('⌨️  Atajos de teclado:');
+        console.log('   Ctrl+1: Tests Unitarios');
+        console.log('   Ctrl+2: Tests de Integración');
+        console.log('   Ctrl+A: Ejecutar Todos');
+        console.log('   Ctrl+L: Limpiar Consola');
+    </script>
+</body>
+</html>
